@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Griefey - Civic Grievance Management</title>
+<style>
+:root {
+  --primary: #2c3e50;
+  --secondary: #34495e;
+  --accent: #1abc9c;
+  --text-light: #ecf0f1;
+  --text-dark: #2c3e50;
+  --background: #f4f6f7;
+}
+* { margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif; }
+body { background: var(--background); color: var(--text-dark); }
+header { background: var(--primary); color: var(--text-light); padding:10px 20px; display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center;}
+.logo span { font-size:20px; font-weight:bold; color: var(--accent); }
+.logo small { display:block; font-size:12px; color: var(--text-light); }
+.right-controls { display:flex; gap:15px; flex-wrap:wrap; align-items:center; }
+.right-controls h1 { font-size:18px; }
+.header-links a { color: var(--text-light); margin:0 5px; text-decoration:none; font-size:14px; }
+.header-links a:hover { color: var(--accent); text-decoration:underline; }
+.language-select { padding:5px; border-radius:5px; border:none; }
+nav { background: var(--secondary); padding:10px; text-align:center; }
+nav a { color: var(--text-light); margin:0 10px; text-decoration:none; font-size:16px; }
+nav a:hover { color: var(--accent); }
+main { padding:20px; }
+section { display:none; }
+section.active { display:block; }
+form { background:white; padding:20px; border-radius:10px; max-width:450px; margin:auto; box-shadow:0 4px 8px rgba(0,0,0,0.1);}
+form input, form select, form textarea, form button { display:block; width:100%; margin:10px 0; padding:10px; border-radius:5px; border:1px solid #ccc; font-size:14px;}
+form button { background: var(--accent); color:white; border:none; font-weight:bold; cursor:pointer; }
+form button:hover { background:#16a085; }
+#imagePreview img { max-width:200px; border-radius:8px; margin-top:10px; }
+table { width:100%; border-collapse:collapse; margin-top:20px; background:white; box-shadow:0 4px 8px rgba(0,0,0,0.1);}
+table, th, td { border:1px solid #ccc; }
+th, td { padding:10px; text-align:left; }
+th { background: var(--secondary); color: var(--text-light); }
+.upvote { cursor:pointer; color: var(--accent); font-weight:bold; }
+.upvote:hover { transform:scale(1.2); }
+.status-select { width:100px; padding:5px; border-radius:5px; }
+footer { text-align:center; background: var(--primary); color: var(--text-light); padding:15px; margin-top:20px;}
+img.griev-img { max-width:100px; border-radius:5px; }
+#logoutBtn { background: #e74c3c; margin: 10px auto 0 auto; display: none; }
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">
+  <span>Griefey</span>
+  <small>Spot an Issue, Get Fixed!</small>
+</div>
+<div class="right-controls">
+  <h1>Griefey - Civic Grievance Management</h1>
+  <select class="language-select" onchange="changeLanguage(this.value)">
+    <option value="en">English</option>
+    <option value="hi">Hindi</option>
+    <option value="te">Telugu</option>
+  </select>
+  <div class="header-links">
+    <a href="#" onclick="showSection('about')">About</a> |
+    <a href="#" onclick="showSection('contact')">Contact</a> |
+    <a href="#" onclick="showSection('faq')">FAQs</a>
+  </div>
+</div>
+</header>
+
+<nav>
+<a href="#" onclick="showSection('home')">Home</a>
+<a href="#" onclick="showSection('login')">Login</a>
+<a href="#" onclick="showSection('register')">Register</a>
+<a href="#" onclick="showSection('grievance')">Submit Grievance</a>
+<a href="#" onclick="showSection('dashboard'); renderDashboard()">Dashboard</a>
+<a href="#" onclick="showSection('community'); renderCommunity()">Community Hub</a>
+</nav>
+
+<main>
+<section id="home" class="active">
+  <h2>Welcome to Griefey</h2>
+  <p>Report and resolve civic issues in your city easily.</p>
+</section>
+
+<section id="login">
+<h2>Login</h2>
+<form id="loginForm">
+  <input type="text" id="loginAadhaar" placeholder="Enter Aadhaar Number" required>
+  <input type="password" id="loginPassword" placeholder="Enter Password" required>
+  <button type="submit">Login</button>
+</form>
+</section>
+
+<section id="register">
+<h2>Register</h2>
+<form id="registerForm">
+  <input type="text" id="regName" placeholder="Full Name" required>
+  <input type="text" id="regAadhaar" placeholder="Enter Aadhaar Number" required>
+  <input type="tel" id="regPhone" placeholder="Enter Phone Number" required>
+  <input type="password" id="regPassword" placeholder="Create Password" required>
+  <input type="password" id="regConfirmPassword" placeholder="Confirm Password" required>
+  <button type="submit">Register</button>
+</form>
+</section>
+
+<section id="grievance">
+<h2>Submit a Grievance</h2>
+<form id="grievanceForm">
+  <input type="text" id="aadhaar" placeholder="Enter Aadhaar Number" required>
+  <input type="tel" id="phone" placeholder="Enter Phone Number" required>
+  <select id="department" required>
+    <option value="">Select Department</option>
+    <option value="roads">Roads</option>
+    <option value="water">Water Supply</option>
+    <option value="electricity">Electricity</option>
+    <option value="sanitation">Sanitation</option>
+    <option value="waste">Waste Management</option>
+    <option value="other">Other</option>
+  </select>
+  <textarea id="description" placeholder="Enter grievance details" rows="4" required></textarea>
+  <button type="button" onclick="startDictation()">🎤 Voice to Text</button>
+  <input type="file" id="imageUpload" accept="image/*" onchange="previewImage()">
+  <div id="imagePreview"></div>
+  <button type="submit">Submit Grievance</button>
+</form>
+<p id="confirmation" style="margin-top:15px; font-weight:bold; color:green;"></p>
+</section>
+
+<section id="dashboard">
+<h2>Authority Dashboard</h2>
+<table id="grievanceTable">
+<thead>
+<tr>
+<th>Token No</th><th>Aadhaar</th><th>Phone</th><th>Department</th><th>Description</th><th>Image</th><th>Status</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</section>
+
+<section id="community">
+<h2>Community Hub</h2>
+<table id="communityTable">
+<thead><tr>
+<th>Token</th><th>Department</th><th>Description</th><th>Status</th><th>Upvotes</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+</section>
+
+<section id="about">
+<h2>About Us</h2>
+<p>Griefey is a civic grievance management system designed to make reporting and resolving issues simple and transparent.</p>
+</section>
+
+<section id="contact">
+<h2>Contact</h2>
+<p>Email: support@griefey.com</p>
+<p>Phone: +91 98765 43210</p>
+</section>
+
+<section id="faq">
+<h2>FAQs</h2>
+<p><strong>Q:</strong> How do I submit a grievance?<br><strong>A:</strong> Go to "Submit Grievance" and fill in the form.</p>
+<p><strong>Q:</strong> How will I know my issue is resolved?<br><strong>A:</strong> You will receive updates via your registered email/phone.</p>
+</section>
+</main>
+
+<button id="logoutBtn" onclick="logout()">Logout</button>
+
+<footer>
+<p>&copy; 2025 Griefey. All Rights Reserved.</p>
+</footer>
+
+<!-- Firebase App (the core Firebase SDK) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<!-- Firebase Auth -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<!-- Firebase Firestore -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCbL8d9gQV4t9U5GPVroNAn1cFOzOBaWyk",
+  authDomain: "connect-95262.firebaseapp.com",
+  projectId: "connect-95262",
+  storageBucket: "connect-95262.appspot.com",
+  messagingSenderId: "675924660674",
+  appId: "1:675924660674:web:5c01d83d088a36deec065b",
+  measurementId: "G-SXZGSDD2DJ"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+// Section switching
+function showSection(id) {
+  document.querySelectorAll("main section").forEach(sec=>sec.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// Language stub
+function changeLanguage(lang) { alert("Language switched to: "+lang); }
+
+// Voice dictation
+function startDictation(){
+  if('webkitSpeechRecognition' in window){
+    const rec=new webkitSpeechRecognition();
+    rec.continuous=false; rec.interimResults=false; rec.lang="en-IN"; rec.start();
+    rec.onresult=function(e){ document.getElementById("description").value = e.results[0][0].transcript; rec.stop();}
+    rec.onerror=function(){rec.stop(); alert("Voice input failed.");}
+  } else alert("Browser does not support voice recognition.");
+}
+
+// Image preview
+function previewImage(){
+  const file=document.getElementById("imageUpload").files[0];
+  const preview=document.getElementById("imagePreview"); preview.innerHTML="";
+  if(file){ const reader=new FileReader(); reader.onload=function(e){ const img=document.createElement("img"); img.src=e.target.result; img.className="griev-img"; preview.appendChild(img); }; reader.readAsDataURL(file);}
+}
+
+// Registration
+document.getElementById("registerForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const name = document.getElementById("regName").value;
+  const aadhaar = document.getElementById("regAadhaar").value;
+  const phone = document.getElementById("regPhone").value;
+  const password = document.getElementById("regPassword").value;
+  const confirmPassword = document.getElementById("regConfirmPassword").value;
+  if(password !== confirmPassword) { alert("Passwords do not match!"); return; }
+  const email = aadhaar + "@griefey.com"; // pseudo-email for demo
+
+  auth.createUserWithEmailAndPassword(email, password)
+    .then((userCredential) => {
+      // Optionally, save extra user info to Firestore
+      db.collection("users").doc(userCredential.user.uid).set({
+        name, aadhaar, phone
+      });
+      alert("Registration successful! Please login.");
+      showSection('login');
+    })
+    .catch((error) => {
+      alert("Registration error: " + error.message);
+    });
+});
+
+// Login
+document.getElementById("loginForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const aadhaar = document.getElementById("loginAadhaar").value;
+  const password = document.getElementById("loginPassword").value;
+  const email = aadhaar + "@griefey.com";
+  auth.signInWithEmailAndPassword(email, password)
+    .then(() => {
+      alert("Login successful!");
+      showSection('grievance');
+    })
+    .catch((error) => {
+      alert("Login error: " + error.message);
+    });
+});
+
+// Logout
+function logout(){
+  auth.signOut().then(()=>{
+    showSection('login');
+    document.getElementById("logoutBtn").style.display = "none";
+  });
+}
+
+// Auth state listener
+auth.onAuthStateChanged(function(user){
+  if(user){
+    document.getElementById("logoutBtn").style.display = "block";
+    showSection('grievance');
+    document.getElementById("grievanceForm").style.display = "";
+  }else{
+    document.getElementById("logoutBtn").style.display = "none";
+    showSection('login');
+    document.getElementById("grievanceForm").style.display = "none";
+  }
+});
+
+// Submit grievance to Firestore (only if logged in)
+document.getElementById("grievanceForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const aadhaar=document.getElementById("aadhaar").value;
+  const phone=document.getElementById("phone").value;
+  const dept=document.getElementById("department").value;
+  const desc=document.getElementById("description").value;
+  const imageFile=document.getElementById("imageUpload").files[0];
+  const token="GRV"+Math.floor(10000+Math.random()*90000);
+  let date = new Date().toISOString().split("T")[0];
+
+  function saveToFirestore(imgData){
+    let grievance={token,aadhaar,phone,department:dept,description:desc,status:"Pending",upvotes:0,image:imgData||"",date:date};
+    db.collection("grievances").add(grievance)
+      .then(()=>{
+        document.getElementById("confirmation").innerText="✅ Grievance submitted! Token: "+grievance.token;
+        document.getElementById("grievanceForm").reset();
+        document.getElementById("imagePreview").innerHTML="";
+        renderDashboard();
+        renderCommunity();
+      })
+      .catch((err)=>{alert("Error submitting grievance: "+err.message);});
+  }
+
+  if(imageFile){
+    const reader=new FileReader();
+    reader.onload=function(e){ saveToFirestore(e.target.result); };
+    reader.readAsDataURL(imageFile);
+  } else saveToFirestore("");
+});
+
+// Render Dashboard from Firestore
+function renderDashboard(){
+  const tbody=document.querySelector("#grievanceTable tbody"); tbody.innerHTML="";
+  db.collection("grievances").get().then((querySnapshot)=>{
+    querySnapshot.forEach((doc)=>{
+      const g=doc.data();
+      const row=document.createElement("tr");
+      row.innerHTML=`<td>${g.token}</td><td>${g.aadhaar}</td><td>${g.phone}</td><td>${g.department}</td>
+        <td>${g.description}</td>
+        <td>${g.image? "<img src='"+g.image+"' class='griev-img'/>":""}</td>
+        <td>
+          <select class="status-select" onchange="updateStatus('${doc.id}', this.value)">
+            <option value="Pending" ${g.status=="Pending"?"selected":""}>Pending</option>
+            <option value="Resolved" ${g.status=="Resolved"?"selected":""}>Resolved</option>
+            <option value="Escalated" ${g.status=="Escalated"?"selected":""}>Escalated</option>
+          </select>
+        </td>`;
+      tbody.appendChild(row);
+    });
+  });
+}
+
+// Update Status in Firestore
+function updateStatus(docId, status){
+  db.collection("grievances").doc(docId).update({status: status})
+    .then(() => {
+      renderDashboard();
+      renderCommunity();
+    });
+}
+
+// Render Community from Firestore
+function renderCommunity(){
+  const tbody=document.querySelector("#communityTable tbody"); tbody.innerHTML="";
+  db.collection("grievances").get().then((querySnapshot)=>{
+    querySnapshot.forEach((doc)=>{
+      const g=doc.data();
+      const row=document.createElement("tr");
+      row.innerHTML=`<td>${g.token}</td><td>${g.department}</td><td>${g.description}</td>
+        <td>${g.status}</td>
+        <td><span class="upvote" onclick="upvote('${doc.id}')">👍 ${g.upvotes||0}</span></td>`;
+      tbody.appendChild(row);
+    });
+  });
+}
+
+// Upvote in Firestore
+function upvote(docId){
+  const grievanceRef = db.collection("grievances").doc(docId);
+  grievanceRef.get().then((doc) => {
+    if(doc.exists){
+      const upvotes = (doc.data().upvotes || 0) + 1;
+      grievanceRef.update({upvotes: upvotes}).then(renderCommunity);
+    }
+  });
+}
+</script>
+</body>
+</html>
